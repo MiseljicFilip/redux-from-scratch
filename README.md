@@ -1,16 +1,63 @@
-# React + Vite
+# Redux from Scratch
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Built my own Redux to understand how it works under the hood.
 
-Currently, two official plugins are available:
+## Why I made this
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+I wanted to learn Redux by building it myself instead of just using the library. Turns out the core idea is pretty simple — it's just a JavaScript object that holds state, and a way to update it predictably.
 
-## React Compiler
+## How Redux works
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The main idea is that all your app's state lives in one place called the **store**. You can't change state directly — instead you send **actions** (plain objects that describe what happened) and **reducers** (functions) decide how state should change.
 
-## Expanding the ESLint configuration
+### The store
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The store is created with `createStore()`. It gives you three things:
+- `getState()` — returns current state
+- `dispatch(action)` — sends an action to update state
+- `subscribe(callback)` — runs your callback whenever state changes
+
+### Actions
+
+Actions are just objects with a `type` field. The type describes what happened:
+
+```javascript
+{ type: "counter/increment" }
+{ type: "counter/reset" }
+```
+
+### Reducers
+
+A reducer is a function that takes current state and an action, and returns new state. It's called a reducer because it "reduces" an action into new state.
+
+## What's in this project
+
+**Redux core** (`src/lib/redux/`):
+- `createStore.js` — creates the store with getState, dispatch, subscribe
+- `combineReducers.js` — combines multiple reducers into one
+- `compose.js` — helper for chaining functions together
+- `applyMiddleware.js` — lets you add middleware like loggers
+
+**React integration** (`src/lib/react-redux-lite/`):
+- `Provider.jsx` — wraps your app and shares store via React context
+- `hooks.js` — useSelector to read state, useDispatch to send actions
+
+**Demo** (`src/`):
+- `App.jsx` — counter demo using React
+- `playground.js` — same demo but just console logs, no React
+
+## How to run
+
+```bash
+npm install
+npm run dev
+```
+
+Open the browser and click the buttons. Check the console to see `playground.js` output showing how subscribe works.
+
+## What I learned
+
+- Redux is simpler than I thought — it's basically the observer pattern
+- The "magic" is just JavaScript closures holding state
+- React-Redux uses Context to share the store with components
+- useSelector subscribes to the store and re-renders when state changes
